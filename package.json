@@ -1,0 +1,24 @@
+{
+  "name": "stock-picks",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "preview": "node tests/preview.mjs",
+    "import": "node scripts/import-assets.mjs",
+    "daily": "node scripts/daily.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
+    "fflate": "^0.8.4",
+    "nodemailer": "^11.4.1",
+    "yahoo-finance2": "^4.1.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
+    "@fontsource-variable/archivo": "^6.0.3"
+  }
+}

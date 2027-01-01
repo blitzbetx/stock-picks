@@ -1,0 +1,18 @@
+name: Live security check
+# Makes two temporary users in the real project, tests the rules and real prices, then deletes them.
+on: workflow_dispatch
+permissions: { contents: read }
+concurrency: { group: database, cancel-in-progress: false }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --omit=dev
+      - run: node scripts/live-check.mjs
+        env:
+          SUPABASE_URL: https://nlknmtbbpmolkkzdezjw.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}

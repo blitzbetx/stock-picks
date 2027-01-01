@@ -1,0 +1,30 @@
+name: Daily update
+on:
+  schedule:
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write # only for the keepalive step
+concurrency: { group: database, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --omit=dev
+      - name: Update prices and scores
+        run: npm run daily
+        env:
+          SUPABASE_URL: https://nlknmtbbpmolkkzdezjw.supabase.co
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      # GitHub switches schedules off after 60 quiet days. Re-enabling them daily guards against that,
+      # and the monthly import also commits its report, which counts as activity.
+      - name: Keep the schedules switched on
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          for w in daily.yml import.yml; do gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable"; done
